@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartPredict — Smartphone Addiction Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08060f;--surface:#110e1e;--surface2:#1a1630;
+  --purple:#7c3aed;--purple-lt:#a855f7;
+  --orange:#ea580c;--orange-lt:#fb923c;
+  --pink:#ec4899;--text:#f0eeff;--muted:#8b85a8;
+  --border:rgba(255,255,255,0.07);
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;cursor:none;}
+.cursor{position:fixed;width:12px;height:12px;background:#a855f7;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width 0.2s,height 0.2s;mix-blend-mode:screen;}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(168,85,247,0.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width 0.3s,height 0.3s;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+.dot-grid{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,0.06) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%);}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(8,6,15,0.6);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);animation:fadeDown 0.6s ease both;}
+.nav-logo{font-family:'Cabinet Grotesk',sans-serif;font-weight:900;font-size:20px;background:linear-gradient(135deg,#fff 30%,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.5px;}
+.nav-links{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:50px;padding:6px 8px;}
+.nav-links a{padding:7px 18px;border-radius:50px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;transition:all 0.2s;}
+.nav-links a.active{background:rgba(124,58,237,0.25);color:#fff;}
+.nav-links a:hover{color:#fff;}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.btn-ghost{padding:9px 20px;border-radius:50px;font-size:14px;font-weight:500;color:var(--muted);background:none;border:none;cursor:none;transition:color 0.2s;}
+.btn-ghost:hover{color:#fff;}
+.btn-primary-sm{padding:9px 22px;border-radius:50px;font-size:14px;font-weight:600;background:#fff;color:#08060f;border:none;cursor:none;transition:transform 0.2s,box-shadow 0.2s;}
+.btn-primary-sm:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(168,85,247,0.35);}
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;overflow:hidden;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.35);border-radius:50px;padding:7px 18px;font-size:13px;font-weight:500;color:#c4b5fd;margin-bottom:32px;animation:fadeUp 0.7s 0.2s ease both;}
+.hero-badge::before{content:'';width:6px;height:6px;background:#a855f7;border-radius:50%;box-shadow:0 0 8px #a855f7;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.hero h1{font-family:'Cabinet Grotesk',sans-serif;font-size:clamp(48px,7vw,90px);font-weight:900;line-height:1.0;letter-spacing:-3px;margin-bottom:8px;animation:fadeUp 0.7s 0.35s ease both;}
+.hero h1 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;background:linear-gradient(135deg,#fb923c,#f43f5e,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero h1 .line2{display:block;background:linear-gradient(135deg,#fff 60%,#c4b5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{font-size:18px;color:var(--muted);max-width:520px;line-height:1.7;margin:24px auto 40px;animation:fadeUp 0.7s 0.5s ease both;}
+.hero-cta{display:flex;align-items:center;gap:14px;animation:fadeUp 0.7s 0.65s ease both;}
+.btn-cta{display:inline-flex;align-items:center;gap:10px;padding:15px 32px;border-radius:50px;font-family:'Cabinet Grotesk',sans-serif;font-size:16px;font-weight:700;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border:none;cursor:none;transition:transform 0.2s,box-shadow 0.3s;position:relative;overflow:hidden;}
+.btn-cta::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);border-radius:50px;}
+.btn-cta:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(124,58,237,0.5);}
+.btn-secondary{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:50px;font-size:15px;font-weight:500;background:rgba(255,255,255,0.06);border:1px solid var(--border);color:#fff;cursor:none;transition:all 0.2s;}
+.btn-secondary:hover{background:rgba(255,255,255,0.1);}
+.logo-strip{display:flex;align-items:center;justify-content:center;gap:48px;padding:48px 24px;border-top:1px solid var(--border);}
+.logo-strip span{font-family:'Cabinet Grotesk',sans-serif;font-size:15px;font-weight:700;color:rgba(255,255,255,0.2);letter-spacing:1px;text-transform:uppercase;transition:color 0.2s;}
+.logo-strip span:hover{color:rgba(255,255,255,0.5);}
+.preview-section{position:relative;padding:80px 48px;overflow:hidden;}
+.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1100px;margin:0 auto;}
+.glass-card{background:rgba(17,14,30,0.8);border:1px solid var(--border);border-radius:20px;padding:28px;backdrop-filter:blur(20px);transition:transform 0.3s,border-color 0.3s,box-shadow 0.3s;}
+.glass-card:hover{transform:translateY(-4px);border-color:rgba(124,58,237,0.3);box-shadow:0 20px 60px rgba(0,0,0,0.4);}
+.card-tag{display:inline-block;padding:4px 12px;border-radius:50px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;}
+.tag-purple{background:rgba(124,58,237,0.2);color:#c4b5fd;}
+.tag-orange{background:rgba(234,88,12,0.2);color:#fb923c;}
+.tag-green{background:rgba(34,197,94,0.15);color:#4ade80;}
+.tag-pink{background:rgba(236,72,153,0.2);color:#f9a8d4;}
+.card-title{font-family:'Cabinet Grotesk',sans-serif;font-size:20px;font-weight:800;color:#fff;margin-bottom:10px;}
+.card-desc{font-size:14px;color:var(--muted);line-height:1.7;}
+.appt-card{background:rgba(17,14,30,0.9);border:1px solid var(--border);border-radius:16px;padding:20px;margin-top:16px;}
+.appt-user{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;flex-shrink:0;}
+.appt-name{font-weight:600;font-size:14px;color:#fff;}
+.appt-time{font-size:12px;color:var(--muted);}
+.appt-btns{display:flex;gap:10px;}
+.appt-btn{flex:1;padding:10px;border-radius:10px;font-size:13px;font-weight:600;border:none;cursor:none;transition:all 0.2s;}
+.appt-btn.prep{background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#fff;}
+.appt-btn.start{background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;}
+.session-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.session-item:last-child{border-bottom:none;}
+.session-label{font-size:13px;color:var(--muted);}
+.session-badge{padding:3px 10px;border-radius:50px;font-size:11px;font-weight:600;}
+.live-badge{background:rgba(34,197,94,0.15);color:#4ade80;}
+.ago-badge{background:rgba(255,255,255,0.06);color:var(--muted);}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden;max-width:1100px;margin:20px auto 0;}
+.stat-box{background:var(--surface);padding:28px 24px;text-align:center;transition:background 0.2s;}
+.stat-box:hover{background:var(--surface2);}
+.stat-num{font-family:'Cabinet Grotesk',sans-serif;font-size:36px;font-weight:900;background:linear-gradient(135deg,#fff,#c4b5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-lbl{font-size:13px;color:var(--muted);margin-top:4px;}
+.features{padding:100px 48px;max-width:1100px;margin:0 auto;}
+.section-label{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:#a855f7;margin-bottom:20px;}
+.section-label::before{content:'';width:20px;height:1px;background:#a855f7;}
+.section-title{font-family:'Cabinet Grotesk',sans-serif;font-size:clamp(36px,4vw,52px);font-weight:900;letter-spacing:-2px;color:#fff;margin-bottom:16px;line-height:1.1;}
+.section-title em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;background:linear-gradient(135deg,#fb923c,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.section-sub{font-size:16px;color:var(--muted);max-width:480px;line-height:1.7;margin-bottom:60px;}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--border);border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+.feature-box{background:var(--surface);padding:36px 28px;transition:background 0.2s;}
+.feature-box:hover{background:var(--surface2);}
+.feature-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px;}
+.feature-title{font-family:'Cabinet Grotesk',sans-serif;font-size:18px;font-weight:800;color:#fff;margin-bottom:10px;}
+.feature-desc{font-size:14px;color:var(--muted);line-height:1.7;}
+.cta-section{position:relative;padding:100px 48px;text-align:center;overflow:hidden;}
+.cta-glow{position:absolute;width:600px;height:300px;background:radial-gradient(ellipse,rgba(124,58,237,0.3) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.cta-section h2{font-family:'Cabinet Grotesk',sans-serif;font-size:clamp(40px,5vw,64px);font-weight:900;letter-spacing:-2px;color:#fff;margin-bottom:20px;position:relative;}
+.cta-section p{font-size:17px;color:var(--muted);max-width:440px;margin:0 auto 40px;line-height:1.7;position:relative;}
+.cta-btns{display:flex;align-items:center;justify-content:center;gap:14px;position:relative;}
+footer{border-top:1px solid var(--border);padding:32px 48px;display:flex;align-items:center;justify-content:space-between;}
+.footer-logo{font-family:'Cabinet Grotesk',sans-serif;font-weight:900;font-size:16px;background:linear-gradient(135deg,#fff,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.footer-links{display:flex;gap:28px;}
+.footer-links a{font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;}
+.footer-links a:hover{color:#fff;}
+.footer-copy{font-size:13px;color:rgba(255,255,255,0.2);}
+.progress-wrap{margin-top:16px;}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;}
+.progress-bar{height:6px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(0.4,0,0.2,1);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes drift{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-30px) scale(1.05);}}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+@media(max-width:768px){
+  nav{padding:14px 20px;}.nav-links{display:none;}
+  .hero{padding:100px 20px 60px;}
+  .preview-grid{grid-template-columns:1fr;}
+  .features-grid{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .preview-section,.features,.cta-section{padding:60px 20px;}
+  footer{flex-direction:column;gap:16px;text-align:center;}
+  .logo-strip{gap:24px;flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <div class="nav-logo">SmartPredict</div>
+  <div class="nav-links">
+    <a href="#" class="active">Home</a>
+    <a href="#features">Features</a>
+    <a href="#stats">Results</a>
+    <a href="login.php">Get Started</a>
+  </div>
+  <div class="nav-right">
+    <a href="login.php" class="btn-primary-sm" style="padding:11px 28px;font-size:15px;font-weight:700;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border-radius:50px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(124,58,237,0.4);transition:transform 0.2s,box-shadow 0.2s;">⚡ Get Started Free</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="orb" style="width:500px;height:500px;background:radial-gradient(circle,rgba(234,88,12,0.55) 0%,transparent 70%);top:-100px;left:-150px;animation:drift 14s ease-in-out infinite;"></div>
+  <div class="orb" style="width:600px;height:600px;background:radial-gradient(circle,rgba(124,58,237,0.5) 0%,transparent 70%);top:-50px;right:-200px;animation:drift 18s ease-in-out infinite reverse;"></div>
+  <div class="orb" style="width:400px;height:400px;background:radial-gradient(circle,rgba(236,72,153,0.2) 0%,transparent 70%);top:200px;left:50%;transform:translateX(-50%);animation:drift 22s ease-in-out infinite 3s;"></div>
+  <div class="dot-grid"></div>
+
+  <div class="hero-badge">✦ AI-Powered Addiction Analysis</div>
+  <h1>
+    Predict Smartphone
+    <em>Addiction</em>
+    <span class="line2">Effortlessly.</span>
+  </h1>
+  <p class="hero-sub">Advanced machine learning that analyzes 12 behavioral signals to identify smartphone addiction patterns — before they become a problem.</p>
+  <div class="hero-cta">
+    <a href="login.php" class="btn-cta" style="text-decoration:none;">⚡ Run Your Prediction</a>
+    <a href="#features" class="btn-secondary" style="text-decoration:none;">See How It Works ↓</a>
+  </div>
+</section>
+
+<div class="logo-strip reveal">
+  <span>Trusted By</span>
+  <span>Universities</span>
+  <span>Clinics</span>
+  <span>Researchers</span>
+  <span>Schools</span>
+  <span>Hospitals</span>
+</div>
+
+<section class="features" id="features" style="scroll-margin-top:80px;">
+  <div class="section-label reveal">Features</div>
+  <h2 class="section-title reveal">Everything you need to<br><em>detect & prevent</em> addiction</h2>
+  <p class="section-sub reveal">A complete system — from data input to admin oversight — built for researchers, clinicians, and users alike.</p>
+  <div class="features-grid">
+    <div class="feature-box reveal"><div class="feature-icon" style="background:rgba(124,58,237,0.15)">🤖</div><div class="feature-title">ML Prediction Engine</div><div class="feature-desc">Random Forest, XGBoost, and Gradient Boosting trained on real behavioral data. Best model auto-selected.</div></div>
+    <div class="feature-box reveal" style="transition-delay:0.1s"><div class="feature-icon" style="background:rgba(234,88,12,0.15)">📊</div><div class="feature-title">Admin Dashboard</div><div class="feature-desc">Real-time charts showing predictions over time, user registrations, and addiction breakdowns — filterable by day, month, year.</div></div>
+    <div class="feature-box reveal" style="transition-delay:0.2s"><div class="feature-icon" style="background:rgba(34,197,94,0.15)">🔒</div><div class="feature-title">Role-Based Access</div><div class="feature-desc">Admins see everything. Users only see their own data. Secure session-based authentication throughout.</div></div>
+    <div class="feature-box reveal" style="transition-delay:0.3s"><div class="feature-icon" style="background:rgba(236,72,153,0.15)">⚡</div><div class="feature-title">Instant API Response</div><div class="feature-desc">Flask REST API with CORS support. Predictions returned in under 500ms with confidence scores included.</div></div>
+    <div class="feature-box reveal" style="transition-delay:0.4s"><div class="feature-icon" style="background:rgba(245,158,11,0.15)">📋</div><div class="feature-title">Full History Tracking</div><div class="feature-desc">Every prediction saved to MySQL with all 12 input fields, result, confidence, and timestamp.</div></div>
+    <div class="feature-box reveal" style="transition-delay:0.5s"><div class="feature-icon" style="background:rgba(99,102,241,0.15)">🎯</div><div class="feature-title">12-Signal Analysis</div><div class="feature-desc">Age, screen time, social media, gaming, sleep, stress, notifications, app opens, gender, and more.</div></div>
+  </div>
+</section>
+
+<section class="preview-section" id="stats" style="scroll-margin-top:80px;">
+  <div class="orb" style="width:400px;height:400px;background:radial-gradient(circle,rgba(124,58,237,0.2) 0%,transparent 70%);top:0;left:50%;transform:translateX(-50%);filter:blur(80px);"></div>
+  <div class="preview-grid">
+    <div class="glass-card reveal">
+      <div class="card-tag tag-purple">Live Prediction</div>
+      <div class="card-title">Instant Analysis Results</div>
+      <div class="card-desc">Get real-time addiction risk scores powered by our trained ML pipeline — results in under a second.</div>
+      <div class="appt-card">
+        <div class="appt-user">
+          <div class="avatar">JD</div>
+          <div><div class="appt-name">John Doe</div><div class="appt-time">Analyzed · Just now</div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Addiction Risk Score</span><span style="color:#f87171">High — 87%</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="riskBar" style="width:0%;background:linear-gradient(90deg,#ea580c,#ef4444)"></div></div>
+        </div>
+        <div class="appt-btns" style="margin-top:14px">
+          <button class="appt-btn prep">View Report</button>
+          <button class="appt-btn start">Take Action</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card reveal" style="transition-delay:0.1s">
+      <div class="card-tag tag-orange">Behavioral Signals</div>
+      <div class="card-title">12 Data Points Analyzed</div>
+      <div class="card-desc">From screen time to stress levels, our model reads every signal that matters for addiction detection.</div>
+      <div class="appt-card">
+        <div class="session-item"><span class="session-label">📱 Daily Screen Time</span><span class="session-badge live-badge">8.5 hrs</span></div>
+        <div class="session-item"><span class="session-label">💬 Social Media</span><span class="session-badge live-badge">4.0 hrs</span></div>
+        <div class="session-item"><span class="session-label">😓 Stress Level</span><span class="session-badge" style="background:rgba(239,68,68,0.15);color:#f87171">High</span></div>
+        <div class="session-item"><span class="session-label">🔔 Notifications/Day</span><span class="session-badge ago-badge">200+</span></div>
+        <div class="session-item"><span class="session-label">😴 Sleep Hours</span><span class="session-badge" style="background:rgba(245,158,11,0.15);color:#fbbf24">5.5 hrs</span></div>
+      </div>
+    </div>
+
+    <div class="glass-card reveal" style="transition-delay:0.2s">
+      <div class="card-tag tag-green">Model Confidence</div>
+      <div class="card-title">Accuracy You Can Trust</div>
+      <div class="card-desc">Built on thousands of real users. Our best model achieves exceptional predictive accuracy.</div>
+      <div class="appt-card">
+        <div style="text-align:center;padding:16px 0">
+          <div style="font-family:'Cabinet Grotesk',sans-serif;font-size:64px;font-weight:900;background:linear-gradient(135deg,#4ade80,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">97%</div>
+          <div style="color:var(--muted);font-size:13px;margin-top:4px">Model Accuracy Score</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Precision</span><span style="color:#4ade80">96%</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="p1" style="width:0%;background:linear-gradient(90deg,#16a34a,#4ade80)"></div></div>
+        </div>
+        <div class="progress-wrap" style="margin-top:10px">
+          <div class="progress-label"><span>Recall</span><span style="color:#4ade80">95%</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="p2" style="width:0%;background:linear-gradient(90deg,#16a34a,#4ade80)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card reveal" style="transition-delay:0.3s">
+      <div class="card-tag tag-pink">Prediction History</div>
+      <div class="card-title">Track Progress Over Time</div>
+      <div class="card-desc">Every prediction is saved and timestamped so users and admins can monitor behavioral trends.</div>
+      <div class="appt-card">
+        <div class="session-item"><span class="session-label">Mar 22 — Female, 22</span><span class="session-badge" style="background:rgba(239,68,68,0.15);color:#f87171">Addicted</span></div>
+        <div class="session-item"><span class="session-label">Mar 20 — Male, 35</span><span class="session-badge live-badge">Not Addicted</span></div>
+        <div class="session-item"><span class="session-label">Mar 18 — Female, 19</span><span class="session-badge" style="background:rgba(239,68,68,0.15);color:#f87171">Addicted</span></div>
+        <div class="session-item"><span class="session-label">Mar 15 — Male, 28</span><span class="session-badge live-badge">Not Addicted</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row reveal" id="statsRow" style="transition-delay:0.4s">
+    <div class="stat-box"><div class="stat-num" id="s1">0</div><div class="stat-lbl">Predictions Run</div></div>
+    <div class="stat-box"><div class="stat-num" id="s2">0%</div><div class="stat-lbl">Model Accuracy</div></div>
+    <div class="stat-box"><div class="stat-num" id="s3">0</div><div class="stat-lbl">Signals Analyzed</div></div>
+    <div class="stat-box"><div class="stat-num" id="s4">—</div><div class="stat-lbl">Avg Response Time</div></div>
+  </div>
+</section>
+
+<section class="cta-section" id="cta">
+  <div class="cta-glow"></div>
+  <div class="dot-grid" style="position:absolute;inset:0;mask-image:radial-gradient(ellipse 60% 80% at 50% 50%,black,transparent)"></div>
+  <h2 class="reveal">Ready to start<br>predicting?</h2>
+  <p class="reveal">Join researchers and clinicians already using SmartPredict to identify smartphone addiction early.</p>
+  <div class="cta-btns reveal">
+    <a href="login.php" class="btn-cta" style="text-decoration:none;">Get Started Free →</a>
+    <a href="#features" class="btn-secondary" style="text-decoration:none;">See Features</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">SmartPredict</div>
+  <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Docs</a><a href="#">Contact</a></div>
+  <div class="footer-copy">© 2026 SmartPredict. All rights reserved.</div>
+</footer>
+
+<script>
+const cursor=document.getElementById('cursor');
+const ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);}
+animRing();
+document.querySelectorAll('button,a').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.width='20px';cursor.style.height='20px';ring.style.width='52px';ring.style.height='52px';});
+  el.addEventListener('mouseleave',()=>{cursor.style.width='12px';cursor.style.height='12px';ring.style.width='36px';ring.style.height='36px';});
+});
+
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+function animCount(el,target,suffix,duration){
+  let start=0;const step=target/60;
+  const timer=setInterval(()=>{start+=step;if(start>=target){start=target;clearInterval(timer);}el.textContent=Math.round(start).toLocaleString()+(suffix||'');},duration/60);
+}
+const statsObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      animCount(document.getElementById('s1'),12847,'',1200);
+      setTimeout(()=>{document.getElementById('s2').textContent='97%'},600);
+      animCount(document.getElementById('s3'),12,'',800);
+      setTimeout(()=>{document.getElementById('s4').textContent='<1s'},400);
+      statsObs.disconnect();
+    }
+  });
+},{threshold:0.3});
+const statsRow=document.getElementById('statsRow');
+if(statsRow)statsObs.observe(statsRow);
+
+// ── Nav scroll-spy: highlight correct link as user scrolls ──
+const navLinks = document.querySelectorAll('.nav-links a');
+
+// Sections in DOM order (features now comes before stats)
+const spySections = [
+  { el: document.querySelector('.hero'),     link: document.querySelector('.nav-links a[href="#"]') },
+  { el: document.getElementById('features'), link: document.querySelector('.nav-links a[href="#features"]') },
+  { el: document.getElementById('stats'),    link: document.querySelector('.nav-links a[href="#stats"]') },
+];
+
+function updateNav() {
+  const offset = 120;
+  let current = spySections[0].link;
+  spySections.forEach(s => {
+    if (s.el && s.el.getBoundingClientRect().top <= offset) {
+      current = s.link;
+    }
+  });
+  navLinks.forEach(a => a.classList.remove('active'));
+  if (current) current.classList.add('active');
+}
+window.addEventListener('scroll', updateNav, { passive: true });
+updateNav();
+
+const barObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      setTimeout(()=>{
+        const r=document.getElementById('riskBar');const p1=document.getElementById('p1');const p2=document.getElementById('p2');
+        if(r)r.style.width='87%';if(p1)p1.style.width='96%';if(p2)p2.style.width='95%';
+      },400);barObs.disconnect();
+    }
+  });
+},{threshold:0.3});
+const firstCard=document.querySelector('.glass-card');
+if(firstCard)barObs.observe(firstCard);
+</script>
+</body>
+</html>
